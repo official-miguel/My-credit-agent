@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My Credit Agent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f5b800">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Credit">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -89,6 +96,13 @@ details p{color:var(--mute);margin:10px 0 0}
 .card b{display:block;font:600 20px Poppins,sans-serif;margin-top:4px;overflow-wrap:anywhere}
 .note{color:#bdbdb6;font-size:13px;margin:20px 0 0}
 .foot{background:var(--char);color:#bdbdb6;font-size:14px;padding-block:18px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid #3d3d3d}
+.getapp{font:600 14px Inter,sans-serif;background:var(--char);color:#fff;border:0;border-radius:999px;padding:0 16px;min-height:38px;cursor:pointer}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:560px;margin:0 auto;background:var(--char);color:#fff;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);border-top:4px solid var(--yellow)}
+.install img{width:48px;height:48px;border-radius:12px;flex:none}
+.install .t{flex:1;font-size:14px;line-height:1.4}
+.install .t b{display:block;font:600 16px Poppins,sans-serif}
+.install .go{background:var(--yellow);color:var(--char);border:0;border-radius:999px;font:600 15px Inter,sans-serif;padding:0 18px;min-height:44px;cursor:pointer;flex:none}
+.install .x{background:transparent;color:#bdbdb6;border:0;font-size:22px;width:36px;height:44px;cursor:pointer;flex:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.seg{transition:none}}
 @media(max-width:860px){.hero,.head{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.steps,.cols,.fields{grid-template-columns:minmax(0,1fr)}.links{gap:14px;font-size:14px}.cta.ghost{margin:10px 0 0}}
@@ -103,7 +117,7 @@ details p{color:var(--mute);margin:10px 0 0}
         <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 30 C14 8 4 4 3 12 C2 20 12 22 18 23 C10 25 6 33 12 36 C16 38 19 34 20 30Z" fill="#fff" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/><path d="M20 30 C24 6 36 2 37 11 C38 19 28 22 22 23 C30 25 33 33 28 36 C24 38 21 34 20 30Z" fill="#2b2b2b"/><path d="M19 9 L17 3 M21 9 L24 3" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/></svg>
         <span>My Credit Agent<small>Authorised MyCredit agent</small></span>
       </a>
-      <div class="links"><a href="#check">Check CW</a><a href="#how">How it works</a><a href="#need">What you need</a><a href="#contact">Contact</a></div>
+      <div class="links"><a href="#check">Check CW</a><a href="#how">How it works</a><a href="#need">What you need</a><a href="#contact">Contact</a><button class="getapp" id="getapp" type="button" hidden>Download app</button></div>
     </nav>
     <div class="hero" id="home">
       <div>
@@ -179,6 +193,37 @@ details p{color:var(--mute);margin:10px 0 0}
 </section>
 
 <footer class="pad foot"><div class="wrap">Built by Miguel</div></footer>
+
+<div class="install" id="install" role="dialog" aria-label="Download the app" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <div class="t"><b>Get the My Credit Agent app</b><span id="installMsg">Check your CW anytime, right from your home screen.</span></div>
+  <button class="go" id="installGo" type="button">Download</button>
+  <button class="x" id="installX" type="button" aria-label="Not now">×</button>
+</div>
+
+<script>
+{
+const box=document.getElementById('install'),go=document.getElementById('installGo'),x=document.getElementById('installX'),msg=document.getElementById('installMsg'),navBtn=document.getElementById('getapp');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+const dismissed=()=>{try{return Date.now()-(+localStorage.getItem('mcaInstallX')||0)<3*864e5}catch{return false}};
+function show(){if(!standalone&&!dismissed())box.hidden=false}
+function iosHelp(){msg.textContent='Tap the Share button in Safari, then "Add to Home Screen".';go.hidden=true;box.hidden=false}
+async function install(){
+  if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;box.hidden=true;if(r.outcome==='accepted')navBtn.hidden=true}
+  else if(ios)iosHelp();
+  else{msg.textContent='Open your browser menu (⋮) and choose "Install app" or "Add to Home screen".';go.hidden=true;box.hidden=false}
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;navBtn.hidden=false;setTimeout(show,2500)});
+addEventListener('appinstalled',()=>{box.hidden=true;navBtn.hidden=true});
+if(!standalone){navBtn.hidden=false;if(ios)setTimeout(()=>{if(!dismissed())iosHelp()},2500)}
+go.addEventListener('click',install);
+navBtn.addEventListener('click',()=>{go.hidden=false;msg.textContent='Check your CW anytime, right from your home screen.';install()});
+x.addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem('mcaInstallX',Date.now())}catch{}});
+}
+</script>
 
 <script>
 {
