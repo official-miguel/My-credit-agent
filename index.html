@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Credit Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#222222,#f1f1ee);--mute:light-dark(#5e5e5e,#a9a9a4);--line:light-dark(#e4e1d6,#2f2f2c);--soft:light-dark(#fff6d6,#1d1b14);--yellow:#f5b800;--char:#2b2b2b;--ok:light-dark(#0a7a45,#3ccf86);--bad:light-dark(#c4261d,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(44px,6vw,88px)}
+/* nav + hero */
+.top{background:var(--yellow);color:var(--char);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:700 21px Poppins,sans-serif;text-decoration:none}
+.logo svg{width:40px;height:40px}
+.logo small{display:block;font:500 12px Inter,sans-serif;letter-spacing:0;margin-top:-4px}
+.links{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;font-weight:500}
+.links a{text-decoration:none}
+.links a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(24px,4vw,56px) clamp(44px,6vw,88px)}
+.hero h1{font-size:clamp(36px,5.2vw,54px);margin-bottom:18px}
+.hero p{font-size:18px;max-width:46ch;margin:0 0 28px}
+.rule{width:120px;height:5px;background:var(--char);border-radius:3px;margin-bottom:22px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:var(--char);color:#fff;font-weight:600;text-decoration:none;border:2px solid var(--char)}
+.cta:hover{background:#000}
+.cta.ghost{background:transparent;color:var(--char);margin-left:10px}
+.cta.ghost:hover{background:rgba(0,0,0,.08)}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:32px;font-size:14px}
+.facts b{display:block;font:700 24px Poppins,sans-serif}
+/* calculator */
+.calc{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(20px,3vw,30px);border:2px solid var(--char)}
+.calc h2{font-size:22px;margin-bottom:4px}
+.calc .sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.inp:focus-within{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 35%,transparent)}
+.inp span{color:var(--mute);font-size:14px}
+.inp input{flex:1;width:100%;border:0;background:transparent;color:var(--ink);font:500 17px Inter,sans-serif;padding:12px 8px;outline:none}
+.out{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.lbl{color:var(--mute);font-size:14px}
+.big{font:700 clamp(38px,6vw,54px)/1 Poppins,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;margin:6px 0}
+.big.ok{color:var(--ok)}.big.bad{color:var(--bad)}
+.verdict{font-weight:500;margin-bottom:14px}
+.scale{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--line)}
+.seg{display:flex;align-items:center;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;transition:width .3s}
+.floor{background:color-mix(in srgb,var(--ink) 12%,var(--bg))}
+.cw{background:var(--yellow);color:var(--char)}
+.short{background:var(--bad);color:#fff}
+.rows{margin-top:14px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-variant-numeric:tabular-nums}
+.row b{white-space:nowrap}
+.row.tot{border-top:1px solid var(--line);margin-top:4px;padding-top:7px;font-weight:600}
+.formula{font-size:13px;color:var(--mute);margin-top:12px}
+/* sections */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:36px}
+.head h2,.h2{font-size:clamp(30px,4vw,42px)}
+.head p{color:var(--mute);margin:0;max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{background:var(--soft);border-radius:16px;padding:24px}
+.num{width:48px;height:48px;border-radius:50%;background:var(--yellow);color:var(--char);display:grid;place-items:center;font:700 22px Poppins,sans-serif}
+.step h3{font-size:21px;margin:16px 0 8px}
+.step p{margin:0;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px)}
+ul.check{list-style:none;padding:0;margin:24px 0 0}
+ul.check li{padding:14px 0 14px 36px;border-bottom:1px solid var(--line);position:relative}
+ul.check li::before{content:"✓";position:absolute;left:0;top:15px;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--char);font-weight:700;font-size:14px;display:grid;place-items:center}
+ul.check b{display:block}
+ul.check span{color:var(--mute);font-size:15px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px}
+details p{color:var(--mute);margin:10px 0 0}
+.contact{background:var(--char);color:#fff}
+.contact .head p{color:#d6d6d0}
+.contact h2 span{color:var(--yellow)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border-top:4px solid var(--yellow);background:#363636;border-radius:12px;padding:20px}
+.card .lbl{color:#d6d6d0}
+.card b{display:block;font:600 20px Poppins,sans-serif;margin-top:4px;overflow-wrap:anywhere}
+.note{color:#bdbdb6;font-size:13px;margin:20px 0 0}
+.foot{background:var(--char);color:#bdbdb6;font-size:14px;padding-block:18px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid #3d3d3d}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.seg{transition:none}}
+@media(max-width:860px){.hero,.head{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.steps,.cols,.fields{grid-template-columns:minmax(0,1fr)}.links{gap:14px;font-size:14px}.cta.ghost{margin:10px 0 0}}
+</style>
+</head>
+<body>
+
+<header class="top pad">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#home">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 30 C14 8 4 4 3 12 C2 20 12 22 18 23 C10 25 6 33 12 36 C16 38 19 34 20 30Z" fill="#fff" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/><path d="M20 30 C24 6 36 2 37 11 C38 19 28 22 22 23 C30 25 33 33 28 36 C24 38 21 34 20 30Z" fill="#2b2b2b"/><path d="M19 9 L17 3 M21 9 L24 3" stroke="#2b2b2b" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span>My Credit Agent<small>Authorised MyCredit agent</small></span>
+      </a>
+      <div class="links"><a href="#check">Check CW</a><a href="#how">How it works</a><a href="#need">What you need</a><a href="#contact">Contact</a></div>
+    </nav>
+    <div class="hero" id="home">
+      <div>
+        <h1>Know what you qualify for before you apply</h1>
+        <div class="rule"></div>
+        <p>I help salaried workers get MyCredit check-off loans the simple way. Enter two figures from your payslip and see your credit worthiness in seconds.</p>
+        <a class="cta" href="#contact">Talk to me</a><a class="cta ghost" href="#how">How it works</a>
+        <div class="facts"><div><b>2 figures</b>basic salary and net pay</div><div><b>⅓ rule</b>keeps your take-home safe</div><div><b>Free</b>to check, no sign-up</div></div>
+      </div>
+
+      <form class="calc" id="check" autocomplete="off">
+        <h2>CW calculator</h2>
+        <p class="sub">Use the figures on your latest payslip.</p>
+        <div class="fields">
+          <div><label for="basic">Basic salary</label><div class="inp"><span>KES</span><input id="basic" inputmode="decimal" value="60,000"></div></div>
+          <div><label for="net">Net pay</label><div class="inp"><span>KES</span><input id="net" inputmode="decimal" value="32,500"></div></div>
+        </div>
+        <div class="out" aria-live="polite">
+          <div class="lbl">Your credit worthiness (CW)</div>
+          <div class="big" id="cw">—</div>
+          <div class="verdict" id="verdict"></div>
+          <div class="scale" id="scale"></div>
+          <div class="rows" id="rows"></div>
+          <div class="formula">CW = Net pay − (Basic salary ÷ 3). Example figures shown; replace with yours.</div>
+        </div>
+      </form>
+    </div>
+  </div>
+</header>
+
+<section class="band pad" id="how">
+  <div class="wrap">
+    <div class="head"><h2>Three steps from payslip to loan</h2><p>New deductions must leave you at least a third of your basic salary. Checking first saves you a wasted application.</p></div>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Check your CW</h3><p>Enter basic salary and net pay above. A positive CW means there's room for a new monthly deduction.</p></div>
+      <div class="step"><div class="num">2</div><h3>Send your documents</h3><p>Share your payslip, ID photos and passport photo. I go through them with you and confirm the figures before anything is submitted.</p></div>
+      <div class="step"><div class="num">3</div><h3>Get your loan</h3><p>I submit the application to MyCredit and follow it up until the money reaches your account.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band pad" id="need" style="background:var(--soft)">
+  <div class="wrap cols">
+    <div>
+      <h2 class="h2">What you need</h2>
+      <ul class="check">
+        <li><b>Payslip</b><span>Your latest payslip.</span></li>
+        <li><b>ID photo, front and back</b><span>Clear photos of both sides of your national ID.</span></li>
+        <li><b>Passport photo</b><span>A current passport-size photo.</span></li>
+        <li><b>M-Pesa statement</b><span>Required for new loans; optional for top-ups and repeat loans.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="h2" style="margin-bottom:12px">Common questions</h2>
+      <details open><summary>What is CW?</summary><p>Credit worthiness: how much of your net pay can go to a new loan deduction while still leaving you at least a third of your basic salary.</p></details>
+      <details><summary>My CW is negative. What now?</summary><p>Your current deductions already take you below the one-third line. Clearing or topping up an existing loan can free up room. Talk to me and we'll look at options.</p></details>
+      <details><summary>Does checking cost anything?</summary><p>No. The calculator is free and nothing you type is saved or sent anywhere.</p></details>
+      <details><summary>How much can I borrow?</summary><p>Your CW is the most you can repay each month. The loan amount depends on the term and rate. I'll work it out with you.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band pad contact" id="contact">
+  <div class="wrap">
+    <div class="head"><h2>Ready to apply? <span>Get in touch</span></h2><p>Call, text or WhatsApp with your CW figure and I'll take it from there.</p></div>
+    <div class="cards">
+      <div class="card"><div class="lbl">Call or WhatsApp</div><b><a href="tel:+254185944810" style="text-decoration:none">+254 185 944 810</a></b><a href="https://wa.me/254185944810" style="color:var(--yellow);font-size:14px">Chat on WhatsApp</a></div>
+      <div class="card"><div class="lbl">Email</div><b><a href="mailto:miguelmuiruri01@gmail.com" style="text-decoration:none">miguelmuiruri01@gmail.com</a></b></div>
+      <div class="card"><div class="lbl">Hours</div><b>Mon–Sat, 8am–6pm</b></div>
+    </div>
+    <p class="note">Hours shown are a placeholder.</p>
+  </div>
+</section>
+
+<footer class="pad foot"><div class="wrap">Built by Miguel</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const basicEl=$('basic'),netEl=$('net');
+const num=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:NaN};
+const fmt=n=>'KES '+Math.round(n).toLocaleString('en-KE');
+function calc(){
+  const b=num(basicEl.value),n=num(netEl.value),cwEl=$('cw'),v=$('verdict'),sc=$('scale'),rows=$('rows');
+  if(isNaN(b)||isNaN(n)||b<=0){cwEl.textContent='—';cwEl.className='big';v.textContent='Enter basic salary and net pay.';sc.innerHTML='';rows.innerHTML='';return}
+  const third=b/3,cw=n-third;
+  cwEl.textContent=(cw<0?'−':'')+fmt(Math.abs(cw));
+  cwEl.className='big '+(cw>0?'ok':'bad');
+  v.textContent=cw>0?'You have room for a new deduction of up to '+fmt(cw)+' a month.'
+    :cw===0?'Exactly at the one-third limit. No room for a new deduction.'
+    :'Over the limit by '+fmt(-cw)+'. Talk to me about options.';
+  if(cw>=0){const fp=n>0?third/n*100:100;
+    sc.innerHTML='<div class="seg floor" style="width:'+fp+'%">⅓ basic</div><div class="seg cw" style="width:'+(100-fp)+'%">CW</div>';
+  }else{const np=n/third*100;
+    sc.innerHTML='<div class="seg floor" style="width:'+np+'%">Net pay</div><div class="seg short" style="width:'+(100-np)+'%">Short</div>';}
+  rows.innerHTML='<div class="row"><span>Net pay</span><b>'+fmt(n)+'</b></div>'
+    +'<div class="row"><span>Less ⅓ of basic</span><b>− '+fmt(third)+'</b></div>'
+    +'<div class="row tot"><span>CW</span><b>'+(cw<0?'− ':'')+fmt(Math.abs(cw))+'</b></div>';
+}
+function tidy(e){const n=num(e.target.value);if(!isNaN(n))e.target.value=Math.round(n).toLocaleString('en-KE')}
+[basicEl,netEl].forEach(el=>{el.addEventListener('input',calc);el.addEventListener('blur',tidy)});
+$('check').addEventListener('submit',e=>e.preventDefault());
+calc();
+}
+</script>
+</body>
+</html>
